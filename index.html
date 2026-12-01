@@ -1766,7 +1766,8 @@ if (!matchMedia('(hover:hover) and (pointer:fine)').matches) document.addEventLi
     const popup = document.querySelector('.player-card-preview-popup');
     if (popup && !popup.contains(e.target) && !e.target.closest('[data-card-preview]')) popup.remove();
 });
-
+}
+        
 function openCardModal(source, level, idx, targetPlayerIdx = null) {
     const hasWaiting = gameState.players.some(p => p.name.startsWith('等待玩家'));
     if (hasWaiting) { alert('請等待所有玩家加入！'); return; }
