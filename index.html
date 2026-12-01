@@ -1751,7 +1751,7 @@ container.querySelectorAll('[data-card-preview]').forEach(badge => {
         popup.className = 'player-card-preview-popup';
         popup.innerHTML = cards.map(c => {
             const s = CARD_COLORS[c.bonus];
-            const cost = CARD_GEM_ORDER.map(g => c.cost[g] ? `<div class="gem-cost-item gem-cost-${g} flex items-center justify-center gap-0.5 px-0.5 py-0.2 rounded bg-slate-900/95 border border-slate-700/80 text-[7px] shrink-0"><span class="font-black">${c.cost[g]}</span>${getGemOrbHTML(g, 'w-2.5 h-2.5')}</div>` : '').join('');
+            const cost = CARD_GEM_ORDER.map(g => c.cost[g] ? `<div class="gem-cost-item gem-cost-${g} flex flex-col-reverse items-center justify-center gap-0.5 px-0.5 py-0.2 rounded bg-slate-900/95 border border-slate-700/80 text-[7px] shrink-0">${getGemOrbHTML(g, 'w-2.5 h-2.5')}<span class="font-black">${c.cost[g]}</span></div>` : '').join('');
             return `<div class="poke-color-card border ${s.bgClass} rounded-lg p-1 flex flex-col justify-between relative overflow-hidden"><div class="flex justify-between items-center"><span class="font-title font-bold text-xs ${s.scoreClass}">${c.points > 0 ? '+' + c.points : ''}</span><span class="text-[8px] font-bold ${s.badgeClass}">${s.name}</span></div><div class="flex justify-center my-auto"><img src="${c.pokeImg}" class="w-9 h-9 object-contain"></div><div class="flex flex-wrap items-center justify-center gap-1 bg-slate-950/90 px-1 py-0.5 rounded w-full">${cost}</div></div>`;
         }).join('');
 
