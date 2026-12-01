@@ -1723,7 +1723,7 @@ function renderPlayers() {
                             <div data-player-index="${idx}" data-player-card-target="${g}" class="flex flex-col items-center justify-between p-0.5 rounded border ${attr.bg} text-[9px] text-center">
                                 <span class="font-bold text-slate-300">${attr.title}</span>
                                 <span data-player-index="${idx}" data-player-gem="${g}" class="${attr.gemColor} font-black my-0.2">${gemCount}</span>
-                               <span data-card-preview="${idx}-${g}" class="player-card-count px-0.5 rounded border text-[8px] ${attr.cardBadge} cursor-help">${cardCount}卡</span>
+                               <span data-card-preview="${idx}-${g}" class="player-card-count px-0.5 rounded border text-[8px] ${attr.cardBadge} cursor-pointer">${cardCount}卡</span>
                             </div>
                         `;
                     }).join('')}
@@ -1742,7 +1742,7 @@ container.querySelectorAll('[data-card-preview]').forEach(badge => {
     if (!player) return;
     let popup = null;
 
-    badge.addEventListener('mouseenter', () => {
+    const show = () => {
         const cards = (player.cards || []).filter(c => c.bonus === gem);
         if (!cards.length) return;
         document.querySelectorAll('.player-card-preview-popup').forEach(el => el.remove());
@@ -1759,9 +1759,15 @@ container.querySelectorAll('[data-card-preview]').forEach(badge => {
         const r = badge.getBoundingClientRect();
         popup.style.left = `${Math.max(8, Math.min(r.left, innerWidth - popup.offsetWidth - 8))}px`;
         popup.style.top = `${Math.max(8, r.top - popup.offsetHeight - 8)}px`;
-        popup.addEventListener('mouseleave', () => { popup.remove(); popup = null; });
-    });
+        popup.addEventListener('mouseleave', () => { popup?.remove(); popup = null; });
+    };
 
+    badge.addEventListener('mouseenter', show);
+    badge.addEventListener('click', e => {
+        e.stopPropagation();
+        if (popup) { popup.remove(); popup = null; }
+        else show();
+    });
     badge.addEventListener('mouseleave', () => {
         if (popup && !popup.matches(':hover')) { popup.remove(); popup = null; }
     });
