@@ -1737,45 +1737,35 @@ function renderPlayers() {
         `;
     }).join('');
 container.querySelectorAll('[data-card-preview]').forEach(badge => {
-    const [idx, gem] = badge.dataset.cardPreview.split('-');
-    const player = gameState.players[Number(idx)];
+    const [idx, gem] = badge.dataset.cardPreview.split('-'), player = gameState.players[+idx];
     if (!player) return;
     let popup = null;
-
+    const close = () => { popup?.remove(); popup = null; };
     const show = () => {
         const cards = (player.cards || []).filter(c => c.bonus === gem);
         if (!cards.length) return;
         document.querySelectorAll('.player-card-preview-popup').forEach(el => el.remove());
-
         popup = document.createElement('div');
         popup.className = 'player-card-preview-popup';
         popup.innerHTML = cards.map(c => {
-            const s = CARD_COLORS[c.bonus];
-            const cost = CARD_GEM_ORDER.map(g => c.cost[g] ? `<div class="gem-cost-item gem-cost-${g} flex flex-col items-center justify-center gap-0 px-0.5 py-0.2 rounded bg-slate-900/95 border border-slate-700/80 text-[7px] shrink-0">${getGemOrbHTML(g, 'w-2 h-2')}<span class="font-black">${c.cost[g]}</span></div>` : '').join('');
-            return `<div class="poke-color-card border ${s.bgClass} rounded-lg p-1 flex flex-col justify-between relative overflow-hidden"><div class="flex justify-between items-center"><span class="font-title font-bold text-xs ${s.scoreClass}">${c.points > 0 ? '+' + c.points : ''}</span><span class="text-[8px] font-bold ${s.badgeClass}">${s.name}</span></div><div class="flex justify-center my-auto"><img src="${c.pokeImg}" class="w-9 h-9 object-contain"></div><div class="flex flex-nowrap items-center justify-center gap-0.5 bg-slate-950/90 px-0.5 py-0.5 rounded w-full overflow-hidden">${cost}</div></div>`;
+            const s = CARD_COLORS[c.bonus], cost = CARD_GEM_ORDER.map(g => c.cost[g] ? `<div class="gem-cost-item gem-cost-${g} flex flex-col items-center justify-center gap-0 px-0.5 py-0.2 rounded bg-slate-900/95 border border-slate-700/80 text-[7px] shrink-0">${getGemOrbHTML(g,'w-2 h-2')}<span class="font-black">${c.cost[g]}</span></div>` : '').join('');
+            return `<div class="poke-color-card border ${s.bgClass} rounded-lg p-1 flex flex-col justify-between relative overflow-hidden"><div class="flex justify-between items-center"><span class="font-title font-bold text-xs ${s.scoreClass}">${c.points > 0 ? '+'+c.points : ''}</span><span class="text-[8px] font-bold ${s.badgeClass}">${s.name}</span></div><div class="flex justify-center my-auto"><img src="${c.pokeImg}" class="w-9 h-9 object-contain"></div><div class="flex flex-nowrap items-center justify-center gap-0.5 bg-slate-950/90 px-0.5 py-0.5 rounded w-full overflow-hidden">${cost}</div></div>`;
         }).join('');
-
         document.body.appendChild(popup);
         const r = badge.getBoundingClientRect();
-        popup.style.left = `${Math.max(8, Math.min(r.left, innerWidth - popup.offsetWidth - 8))}px`;
-        popup.style.top = `${Math.max(8, r.top - popup.offsetHeight - 8)}px`;
-        popup.addEventListener('mouseleave', () => { popup?.remove(); popup = null; });
+        popup.style.left = `${Math.max(8,Math.min(r.left,innerWidth-popup.offsetWidth-8))}px`;
+        popup.style.top = `${Math.max(8,r.top-popup.offsetHeight-8)}px`;
+        if (matchMedia('(hover:hover) and (pointer:fine)').matches) popup.addEventListener('mouseleave',close);
     };
-
-    if (window.matchMedia('(hover: hover)').matches) {
-    badge.addEventListener('mouseenter', show);
-    badge.addEventListener('mouseleave', () => {
-        if (popup && !popup.matches(':hover')) { popup.remove(); popup = null; }
-    });
-} else {
-    badge.addEventListener('click', e => {
-        e.stopPropagation();
-        if (popup) { popup.remove(); popup = null; }
-        else show();
-    });
-}
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+        badge.addEventListener('mouseenter',show);
+        badge.addEventListener('mouseleave',() => { if (popup && !popup.matches(':hover')) close(); });
+    } else badge.addEventListener('click',e => { e.stopPropagation(); popup ? close() : show(); });
 });
-}
+if (!matchMedia('(hover:hover) and (pointer:fine)').matches) document.addEventListener('click',e => {
+    const popup = document.querySelector('.player-card-preview-popup');
+    if (popup && !popup.contains(e.target) && !e.target.closest('[data-card-preview]')) popup.remove();
+});
 
 function openCardModal(source, level, idx, targetPlayerIdx = null) {
     const hasWaiting = gameState.players.some(p => p.name.startsWith('等待玩家'));
