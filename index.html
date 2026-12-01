@@ -1760,7 +1760,7 @@ container.querySelectorAll('[data-card-preview]').forEach(badge => {
     if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
         badge.addEventListener('mouseenter',show);
         badge.addEventListener('mouseleave',() => { if (popup && !popup.matches(':hover')) close(); });
-    } else badge.addEventListener('click',e => { e.stopPropagation(); popup ? close() : show(); });
+   } else badge.addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation();popup?close():show();});
 });
 if (!matchMedia('(hover:hover) and (pointer:fine)').matches) document.addEventListener('click',e => {
     const popup = document.querySelector('.player-card-preview-popup');
